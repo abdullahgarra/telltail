@@ -1,1 +1,1 @@
-"""TellTail reviewer demo — fingerprint victim retrievers and optimize a new query."""
+"""TellTail demo — fingerprint victim retrievers and optimize a new query."""

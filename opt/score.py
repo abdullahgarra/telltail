@@ -2,8 +2,8 @@
 
 Reads the long eval CSV (query_id, attack_model, passage_id, rank, error, eval_model). The
 only TM difference is the hit rule: TM2 hit = rank<=k; TM1 hit = rank<=min(3,k) (ordered —
-only the top-3 exposed positions count). Reproduces the paper goldens
-(results/paper/tm{1,2}_telltail_opt_*.csv) exactly.
+only the top-3 exposed positions count). Reproduces the published
+results/paper/tm{1,2}_telltail_opt_*.csv exactly.
 
     python -m opt.score --tm 1 --long <long.csv> --out <dir>
     python -m opt.score --tm 2 --long <long.csv> --out <dir>

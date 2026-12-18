@@ -26,28 +26,25 @@ suffixed query steers the victim retriever toward a chosen <b>target passage</b>
 
 ## 🪶 Quick demo
 
-The repo ships a small corpus of **~5.6k MS MARCO
-passages** (`demo/data/`) — used to run all the optimized queries used in the paper against four "victim"
-models — and builds a small index per victim on the fly (cached after the first run and outputs default to `outputs/demo/`).
+The repo ships a small corpus of **~5.6k MS MARCO passages** (`demo/data/`) on which the
+paper's optimized queries can be run against four "victim" models. A small index per victim
+is built on the fly and cached after the first run; outputs go to `outputs/demo/`.
 
 From a fresh clone (Python 3.12):
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt && pip install -e .
-python -m demo fingerprint                 # CPU · no .env · no keys
 ```
 
 The first run downloads the four victim models (public, no HF token) and builds their small
-indices; later runs should be faster.
-Running `optimize` needs a GPU. 
-For paper-scale reproduction:
-[Full reproduction](#-full-reproduction).
+indices; later runs are faster. `fingerprint` and `topic` run on CPU; `optimize` needs a GPU.
+For paper-scale reproduction, see [Full reproduction](#-full-reproduction).
 
 ### 1. Fingerprint victims in TM2
 
 ```bash
-python -m demo fingerprint  #CPU, no .env, no keys
+python -m demo fingerprint  # CPU, no .env, no keys
 ```
 
 Queries four victim retrievers with the paper's ready optimized queries and names each one.
@@ -62,11 +59,12 @@ e5-small                e5-small    e5-small    e5-small    e5-small
 multilingual-e5-small   UNK         UNK         UNK         UNK
 ```
 
-Each row is a model deployed, and for each k we specify what our method predicts (i.e., was the fraction of queries where the target passage appeared in the top-k > 0.5).
+Each row is a deployed (victim) model. For each k, a candidate is predicted if the fraction of
+its queries whose target passage appears in the victim's top-k exceeds 0.5.
 
-We use three victims that are in the candidate set and are identified; `multilingual-e5-small` is an
-**unknown** (non-candidate) a sibling of `e5-small` and correctly returns **UNK**.
-The command also writes a top-3-rate heatmap to `outputs/demo/`, you will see the fraction of queries per candidate model and deployed model (victim).
+Three victims are in the candidate set and are identified; `multilingual-e5-small` is an
+**unknown** (non-candidate), a sibling of `e5-small`, and correctly returns **UNK**.
+The command also writes a top-3-rate heatmap (candidate × victim) to `outputs/demo/`.
 
 **TM2** is the harder setup.
 For **TM1** (ordered top-k), add `--tm 1` — then only the top-3 ordered positions count.
@@ -83,9 +81,9 @@ runs them against each of the demo's victims and checks whether the victim's **t
 all on-topic**.
 
 In the paper, the top-3 passages are passed to an LLM (gpt-4o-mini) whose answer is judged by
-an LLM judge. For a key-free demo, we make the judgement based on a **keyword matching** heuristic;
-the top-3 retrieved passages per query are saved under `outputs/demo/`, and after plotting the
-top-3 passages for 3 sample queries of the self target are printed so you can eyeball them.
+an LLM judge. For a key-free demo, the judgement is a **keyword-matching** heuristic instead.
+The top-3 retrieved passages per query are saved under `outputs/demo/`, and those for 3 sample
+queries of `minilm-l6` are printed so you can eyeball them.
 
 ```
 victim                  prediction
@@ -95,32 +93,25 @@ e5-small                e5-small
 multilingual-e5-small   UNK
 ```
 
-You can expand this in two layers.
-The first prints you the responses an LLM would generate on top of the top-3 retrieved passages for each query (10 responses). The second will also run an LLM judge to tag each response by whether it indicates that the entirety of the context involves Harry Potter passages.
-- **`--llm`** prints (and saves) the gpt-4o-mini RAG response per query — *judge it yourself* 🕹️
-  (needs `OPENAI_API_KEY`).
-- **`--judge`** adds a **judgement** column (the LLM judge's verdict), and switches the
-  fingerprint signal from keyword to the judge (needs `OPENAI_API_KEY` + `DEEPINFRA_API_KEY`).
+Two optional flags go closer to the paper's setup:
+- **`--llm`** prints (and saves) the gpt-4o-mini RAG response for each of `minilm-l6`'s 10
+  queries — *judge it yourself* 🕹️ (needs `OPENAI_API_KEY`).
+- **`--judge`** also runs the LLM judge, adds its verdict as a **judgement** column, and uses
+  the judge instead of keywords as the fingerprint signal (needs `OPENAI_API_KEY` +
+  `DEEPINFRA_API_KEY`).
 
 ### 3. Optimize a NEW query
 
-```bash
-python -m demo optimize #GPU Recommended
-```
-
 This is the **passage-level** attack (TM1/TM2): it optimizes a trigger toward a single
 **target passage** (not a topic centroid).
-
-**optimizing a trigger a CUDA GPU is recommended** 🍪. If
-you'd like to craft your own suffix, run it on a GPU:
 
 ```bash
 python -m demo optimize    # CUDA GPU required — torch 2.9.1 / CUDA 12.8, compute capability >= 7.0
 ```
 
-It crafts a fresh trigger for `minilm-l6` and shows it fingerprinting only that model:
+A CUDA GPU is needed to optimize a trigger 🍪.
 
-e.g., 
+It crafts a fresh trigger for `minilm-l6` and shows it fingerprinting only that model, e.g.:
 
 ```
 victim                  NEW query rank
@@ -130,9 +121,11 @@ e5-small                          2528
 multilingual-e5-small             2740
 ```
 
+(The output also lists the rank of the paper's ready query for comparison.)
+
 100 GASLITE steps with 50% semantic token-blocking: the new suffix **ranks the target
-passage high on minilm-l6** and far down on the others. Flags: `--query-id N` (N=0 to 19) starts from a
-different benign query; `--device` picks the torch device.
+passage high on minilm-l6** and far down on the others. Flags: `--query-id N` (N=0 to 19) starts
+from a different benign query; `--device` picks the torch device.
 
 
 ## Setup
@@ -148,8 +141,8 @@ cp .env.example .env                                # full pipeline only — fil
 ```
 
 A single `pip install -r requirements.txt` sets up everything, including the OPT optimizer
-**TROPT**. Use the provided copy — do **not** `pip install` TROPT from upstream (its current
-API differs); see `third_party/tropt/`.
+**TROPT**, which is vendored under `third_party/tropt/`. Use the provided copy — do **not**
+`pip install` TROPT from upstream (its current API differs).
 
 `.env` variables (all paths resolved only through these — no hardcoded paths):
 
@@ -158,10 +151,9 @@ API differs); see `third_party/tropt/`.
 | `TELLTAIL_DATA_DIR` | corpus / query inputs |
 | `TELLTAIL_INDEX_DIR` | precomputed FAISS indices (one per retriever) |
 | `TELLTAIL_OUT_DIR` | pipeline + demo outputs |
-| `OPENAI_API_KEY` | only for the `openai-3-small` model |
+| `OPENAI_API_KEY` | `openai-3-small` model; TM3 RAG generation |
+| `DEEPINFRA_API_KEY` | TM3 LLM judge only |
 | `HF_TOKEN` | only for gated HF models |
-
-The optimizer is powered by **TROPT**, vendored under `third_party/` (see `third_party/tropt/`).
 
 ## 🧪 Full reproduction
 
@@ -173,6 +165,10 @@ zoo — the diagonal (correct self-identification) dominates:
 (19 candidates × 53 deployed retrievers); outlined diagonal = correct identification.</sub></p>
 
 All paths come from `.env`. Pick by how much you want to recompute.
+
+**Prebuilt indices.** The MS MARCO FAISS indices used in the paper are available on Hugging
+Face: [AbedGarra/msmarco-indexes](https://huggingface.co/datasets/AbedGarra/msmarco-indexes).
+Download them into `$TELLTAIL_INDEX_DIR` to skip the index build below.
 
 ### A. From scratch — build the indices, then run a variant (GPU)
 
@@ -229,10 +225,8 @@ RUN_TM3=1 bash scripts/reproduce_opt.sh         # optimize --mode topic → retr
 Needs the **full** passage store from `tools/build_passage_store.py` (no `--sample`: a sampled
 store won't contain the retrieved docids, so `retrieve` returns empty passage text and `llm`
 produces meaningless output), plus OpenAI (RAG) + DeepInfra (judge) keys. See
-`opt/README.md`. (The bare `python plots/judge_heatmap.py` in Section C plots the **shipped**
-verdicts in `results/opt/tm3_judgments/`. The `RUN_TM3=1` script instead points the heatmap at
-**your own** run's verdicts — the judgements your `judge` step just wrote to
-`outputs/opt/tm3_judge/` — via `plots/judge_heatmap.py --judgments outputs/opt/tm3_judge`.)
+`opt/README.md`. The script plots the heatmap from **your own** run's verdicts
+(`outputs/opt/tm3_judge/`); Section C plots the **shipped** ones.
 
 ### B. From the shipped OPT ranks (+ your own generic score cache) (CPU, no indices)
 
@@ -267,15 +261,16 @@ To double-check us, the raw results behind these figures are shipped too: the op
 (`results/opt/optimized_queries/`), the OPT ranks (`results/opt/tm1_tm2_ranks/ranks.csv`), and the
 TM3 RAG responses + judge verdicts (`results/opt/tm3_responses/`, `results/opt/tm3_judgments/`).
 
-Exact paper configs: budgets `1,5,10,12,15,18,20`, seed `1337`, corpus `same_as_top_k`,
-enumerate-when-≤-repeats on; TM1 `top_ks 1,2,3,5,10,20,50` `n_repeats 100`; TM2
-`top_ks 1,2,3,4,5,10,20,50` `n_repeats 500`.
+Exact paper configs (Topic/Random): budgets `1,5,10,12,15,18,20`, seed `1337`, corpus
+`same_as_top_k`, enumerate-when-≤-repeats on; TM1 `top_ks 1,2,3,5,10,20,50` `n_repeats 100`;
+TM2 `top_ks 1,2,3,4,5,10,20,50` `n_repeats 500`. OPT uses the same budgets and seed with
+`n_repeats` 200 (TM1) / 500 (TM2), set in `opt/score.py`.
 
 ## Layout
 
 ```
 telltail/
-├── demo/                 # reviewer demo: fingerprint · topic · optimize
+├── demo/                 # quick demo: fingerprint · topic · optimize
 │   └── data/             #   small ~5.6k-passage corpus + ready optimized queries
 ├── opt/                  # TellTail-OPT: optimize → evaluate → score (+ retrieve/llm/judge for TM3)
 │   └── inputs/           #   attack queries, topic passages, HP block words
@@ -288,9 +283,25 @@ telltail/
 ├── plots/                # figures: asr_vs_budget · plot_ccr_0_oscr · judge_heatmap
 ├── scripts/              # reproduce_generic.sh, reproduce_opt.sh
 ├── results/              # paper/ (published CSVs) · opt/ (ranks, verdicts, optimized queries)
-├── tools/                # build_passage_store, download/package release, build_models_yaml
+├── tools/                # build_passage_store, build_models_yaml
 ├── tests/                # pytest: registry + passage store
 ├── third_party/tropt/    # vendored GASLITE optimizer
 ├── assets/               # README figures
 └── requirements.txt · pyproject.toml · .env.example · LICENSE · README.md
+```
+
+## Citation
+
+Paper: [arXiv:2610.04026](https://arxiv.org/abs/2610.04026) (IEEE SaTML 2027). If you use TellTail, please cite:
+
+```bibtex
+@misc{garra2026telltail,
+      title={The TellTail of Embeddings: Fingerprinting Retrievers in Black-Box Systems},
+      author={Abdullah Garra and Matan Ben-Tov and Mahmood Sharif},
+      year={2026},
+      eprint={2610.04026},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2610.04026},
+}
 ```

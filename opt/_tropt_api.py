@@ -1,11 +1,9 @@
-"""Thin wrapper over the private `tropt` library's GASLITE / RASLITE+ optimizers.
+"""Thin wrapper over the GASLITE optimizer from the vendored TROPT (third_party/tropt).
 
-Ports the research `tropt_api.craft_fingerprint_query`. The target abstraction lives in
-the caller (`opt.optimize.Target`): pass exactly one of `target_text` (passage) or
-`target_vector` (centroid). White-box (HF encoders) is implemented; black-box (OpenAI /
-API-only, RASLITE+) is stubbed for the next increment.
-
-Requires the `tropt` env (the optimizer is not a dependency of the generic pipeline).
+The caller (`opt.optimize`) passes exactly one of `target_text` (passage-level attack,
+TM1/TM2) or `target_vector` (topic centroid, TM3). Only the white-box path for Hugging
+Face encoders is included; the paper's queries for the API-only model (openai-3-small)
+are shipped in results/opt/optimized_queries/.
 """
 from __future__ import annotations
 
@@ -48,7 +46,8 @@ def craft_fingerprint_query(*, model, query_template: str, initial_trigger: str,
 
     if optim_method == "gaslite-blackbox":
         raise NotImplementedError(
-            "Black-box (RASLITE+) OpenAI path is the next increment; see opt.config.BLACKBOX.")
+            "Black-box optimization for API-only models is not included in this release; "
+            "the paper's openai-3-small queries are in results/opt/optimized_queries/.")
 
     optimizer = GASLITEOptimizer(
         model=model, loss=loss,

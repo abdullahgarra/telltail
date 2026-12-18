@@ -1,15 +1,13 @@
 """`evaluate` — ASR-by-query-budget over a victim-minicorpus score cache.
 
-Ported from ``eval_asr_budgeted_minicorpus_from_scores_fast.py`` with the
-**relaxed** setup1 validation (the live version used for the paper): setup1 may
-use ``corpus_policy=same_as_top_k`` and swept ``top_ks`` (not only [50]). All
-numerics — subset RNG order, mergesort ranking, doc-id normalization, unique
-match prediction — are preserved so outputs match the golden CSVs exactly.
+TM1 may use ``corpus_policy=same_as_top_k`` and swept ``top_ks`` (not only [50]),
+as in the paper. Subset RNG order, mergesort ranking, doc-id normalization and
+unique-match prediction are fixed so outputs match the published CSVs exactly.
 
 Target-level parallelism (``n_jobs``) splits the 53 targets across processes and
 sums the integer prediction counts per run — bit-identical to the serial result.
 
-Interfaces (replace the old --setup):
+Interfaces:
   tm1 -> ordered exact-match (setup1)
   tm2 -> unordered set match  (setup2)
 """

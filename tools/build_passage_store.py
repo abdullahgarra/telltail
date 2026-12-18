@@ -6,8 +6,8 @@ the indices' docids share one id space and cannot drift.
 
 CPU + disk only (no GPU, no model). Downloads MS MARCO and writes
 `$TELLTAIL_DATA_DIR/passages.sqlite` (~3 GB) onto your own disk, exactly like the indices.
-Needed ONLY by the topic-level / response-only attack (`opt/retrieve.py`) and the demo —
-TM1/TM2 score ranks, not text, so they don't need it.
+Needed ONLY by the topic-level / response-only attack (`opt/retrieve.py`) — TM1/TM2 score
+ranks, not text, and the demo ships its own small corpus.
 
 Usage:
     # full corpus (run once; reports size and build time)

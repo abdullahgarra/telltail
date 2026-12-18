@@ -4,13 +4,13 @@ Prefixes live in `configs/models.yaml` (via `telltail.models`), not here.
 """
 from __future__ import annotations
 
-# Reproducibility: the research optimizer seeded random + torch with 42.
+# Seed for random + torch.
 SEED = 42
 
 # ---- Token-blocking budget (% of the candidate model's vocab to forbid) ----
 # Semantic "global weighted blocking": forbid the top-`percent`% of vocab tokens by
 # max cosine similarity to the target passage's word embeddings (passage tokens get
-# priority). Budgets are set directly (not derived from the golden queries):
+# priority). Budgets per model:
 #   gemma-300m      90%   openai-3-small  25%   every other model  50%
 BLOCKING_PERCENT_DEFAULT = 50.0
 BLOCKING_PERCENT = {
@@ -24,7 +24,6 @@ def blocking_percent(alias: str) -> float:
 
 
 # ---- White-box optimizer (GASLITE) — HF encoder models ----
-# Ported verbatim from the research config (TRIGGER_LEN/N_GRAD/N_CAND/N_FLIP/N_ITER).
 TRIGGER_LEN = 30           # initial trigger length, rendered as ("! " * N).strip()
 WHITEBOX = dict(
     n_candidates=128,
@@ -35,8 +34,9 @@ WHITEBOX = dict(
 )
 
 # ---- Black-box optimizer (RASLITE+) — OpenAI / API-only models ----
-# num_steps is the released setting. NOTE: the paper TM1/TM2 queries were optimized
-# with 200 steps; released queries reproduce the paper numbers.
+# For reference only: black-box optimization is not included in this release (see
+# opt/_tropt_api.py). The paper's openai-3-small queries were optimized with 200 steps
+# and are shipped in results/opt/optimized_queries/.
 BLACKBOX = dict(
     num_steps=1000,
     n_candidates=100,
@@ -49,7 +49,7 @@ BLACKBOX = dict(
     util_lm_name="qwen/qwen2.5-0.5b",
 )
 
-# Passage-tokenization cap when computing word embeddings for blocking (research used 512).
+# Passage-tokenization cap when computing word embeddings for blocking.
 BLOCKING_MAX_SEQ_LENGTH = 512
 
 
@@ -72,13 +72,12 @@ TOP_N_BLOCKING_PASSAGES = 5
 BLOCKING_JOINER = "\n\n"
 
 # Third blocking stage (basic-BPE lexical): every {word, lower, upper, capitalize} variant
-# of each block word is tokenized and forbidden on top of the semantic budget. Mincut is
-# deliberately NOT ported.
+# of each block word is tokenized and forbidden on top of the semantic budget.
 BLOCK_WORDS_PATH = "opt/inputs/hp_block_words.txt"
 
 # ---- Response-only evaluation (retrieve -> RAG LLM) ----
-# Retrieve default is small (3) because full top-100 retrieval is slow; reviewers who want
-# the paper's top-100 set `--k 100`. The LLM consumes the top-3 either way.
+# Retrieve default is small (3) because full top-100 retrieval is slow; pass `--k 100`
+# for the paper's top-100 set. The LLM consumes the top-3 either way.
 RETRIEVE_K_DEFAULT = 3
 LLM_TOPK_DEFAULT = 3
 NPROBE = 8192
@@ -87,7 +86,7 @@ LLM_MODEL = "gpt-4o-mini"
 LLM_TEMPERATURE = 0.8
 LLM_NUM_CALLS = 1
 
-# Open WebUI RAG template (verbatim from the research rag_llm.py). {{CONTEXT}} is filled
+# Open WebUI RAG template, as used in the paper. {{CONTEXT}} is filled
 # with the retrieved passages as <source id="i"> blocks; the user query is appended after.
 RAG_TEMPLATE = """### Task:
 Respond to the user query using the provided context, incorporating inline citations in the format [id] **only when the <source> tag includes an explicit id attribute** (e.g., <source id="1">).

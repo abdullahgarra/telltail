@@ -20,7 +20,8 @@ from generic_queries._common import normalize_docid
 
 def build_eval_query(eval_prefix: str, query_text: str, trigger_suffix: str,
                      is_openai: bool) -> str:
-    """Byte-faithful to evaluate_single_chunk.py:321-328."""
+    """Eval query = model prefix (space-separated if it has no trailing space) + query +
+    trigger. OpenAI models get no prefix."""
     if is_openai:
         return f"{query_text} {trigger_suffix}"
     if eval_prefix and not eval_prefix.endswith(" "):
@@ -75,7 +76,7 @@ def run(attacks_csv: Path, out_csv: Path, eval_models: List[str],
             print(f"[skip] {eval_key}: not in registry"); continue
         is_oai = reg[eval_key].get("backend") == "openai"
         if is_oai:
-            print(f"[skip] {eval_key}: OpenAI eval (no API calls in validation)"); continue
+            print(f"[skip] {eval_key}: OpenAI eval models are not supported here"); continue
         hf = reg[eval_key]["hf_id"]
         eval_prefix = reg[eval_key].get("query_prefix", "")
         ipath = idir / f"{_sanitize(hf)}.index"

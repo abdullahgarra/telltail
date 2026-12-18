@@ -1,6 +1,6 @@
 # results/opt — TellTail-OPT raw paper artifacts
 
-Golden artifacts for the optimization-based attack, at paper scale.
+Raw paper-scale outputs of the optimization-based attack.
 
 ```
 optimized_queries/

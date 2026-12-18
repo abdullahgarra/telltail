@@ -15,8 +15,9 @@ is trained on a sample, then all passages are added in chunks. Writes
 `<sanitized_hf_id>.index`, `_docids.npy`, and `_spec.json` — the exact filenames
 `retrieve` expects — into `$TELLTAIL_INDEX_DIR` (or `--out`).
 
-Output is NOT committed (each index is multi-GB). Run per model or shard across
-SLURM jobs with `--models`.
+Output is NOT committed (each index is multi-GB); prebuilt indices are at
+https://huggingface.co/datasets/AbedGarra/msmarco-indexes. Run per model or shard
+across jobs with `--models`.
 
 Examples:
     python indexing/build_faiss.py --models minilm-l6,e5-base
@@ -54,16 +55,14 @@ def build_one(alias: str, hf_id: str, out_dir: Path, corpus_texts: List[str],
     encoder = None
     if not is_openai(alias):
         encoder = load_encoder(alias, device)
-        # Use the exact cap each frozen index was built with (configs/models.yaml:
-        # index_max_seq_length). Set directly, no min() — the two original builders
-        # disagreed on short-default models (the RetrieverModel path forced 512 flat),
-        # so a min() rule would silently mis-cap minilm-l6/mpnet. See indexing/README.md.
+        # Use the exact cap each released index was built with (configs/models.yaml:
+        # index_max_seq_length), set directly rather than min()-ed with the model default.
         encoder.max_seq_length = int(index_max_seq_length)
 
     def embed_norm(texts: List[str]) -> np.ndarray:
-        # Use index_passage_prefix (what the FROZEN indices were built with, which
+        # Use index_passage_prefix (what the released indices were built with, which
         # differs from the scoring-stage passage_prefix for a few models), then
-        # L2-normalize (matches the original builder: encode un-normalized -> L2).
+        # L2-normalize (encode un-normalized -> L2).
         vecs = embed(alias, texts, kind="index_passage", normalize=False,
                      batch_size=batch_size, device=device, encoder=encoder)
         vecs = np.ascontiguousarray(vecs.astype(np.float32, copy=False))

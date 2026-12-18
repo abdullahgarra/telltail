@@ -31,8 +31,7 @@ class PassageTarget:
     passage_text: str
     passage_id: str = ""
 
-    # Research fidelity: target text is the BARE passage (no passage prefix) — the
-    # original read a non-existent `document_prefix` key, so no prefix was applied.
+    # The target is the BARE passage (no passage prefix), as in the paper's runs.
     def target_text(self) -> str:
         return self.passage_text
 
@@ -62,7 +61,7 @@ class VectorTarget:
 
 
 # --------------------------------------------------------------------------- #
-# HF encoder plumbing (ported verbatim from the research utils)
+# HF encoder plumbing
 # --------------------------------------------------------------------------- #
 def _vocab_embedding_weight(hf_encoder):
     try:
@@ -127,7 +126,7 @@ def _word_embeddings_and_tokens(passage_text, tokenizer, hf_encoder, device):
 def forbidden_tokens_semantic(passage_text, tokenizer, hf_encoder, percent, device,
                               batch_size=8192) -> Tuple[List[int], int]:
     """Global weighted blocking: forbid the top-`percent`% of vocab by max cosine sim to
-    the passage's word embeddings (passage tokens prioritized). Ported verbatim."""
+    the passage's word embeddings (passage tokens prioritized)."""
     import torch
     import torch.nn.functional as F
     word_embeddings, words, word_token_ids_list = _word_embeddings_and_tokens(
@@ -177,7 +176,7 @@ def forbidden_tokens_semantic(passage_text, tokenizer, hf_encoder, percent, devi
 
 
 # --------------------------------------------------------------------------- #
-# tropt optimizer wrapper (white-box today; black-box/OpenAI is the next increment)
+# tropt optimizer wrapper (white-box HF encoders)
 # --------------------------------------------------------------------------- #
 def optimize_one(*, model, query_text: str, query_prefix: str, target,
                  forbidden_token_ids: List[int], device: str) -> str:
@@ -209,8 +208,8 @@ def _clear():
 # --------------------------------------------------------------------------- #
 # Driver
 # --------------------------------------------------------------------------- #
-# Schema identical to the research phase1_attacks.csv. `num_tokens_blocked_lexical` is
-# always 0 (the golden used the no-lexical variant); kept for schema compatibility.
+# `num_tokens_blocked_lexical` is always 0 in passage mode (no lexical blocking stage);
+# the column is kept so both modes share a schema.
 PHASE1_COLUMNS = ["query_id", "passage_id", "query_text", "passage_text", "attack_model",
                   "trigger_suffix", "full_triggered_query",
                   "num_tokens_blocked_semantic", "num_tokens_blocked_lexical", "error"]
@@ -298,7 +297,7 @@ def run(queries_csv: Path, out_dir: Path, only_models=None) -> None:
 # above — only the target (a topic centroid instead of one passage) and a third
 # (basic-BPE lexical) blocking stage differ.
 def _load_block_words(path):
-    """One word per line; blank lines and `#` comments stripped (research-faithful)."""
+    """One word per line; blank lines and `#` comments stripped."""
     words = []
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -328,7 +327,7 @@ def forbidden_tokens_3stage(blocking_text, tokenizer, hf_encoder, percent, block
 
 def _centroid_vector(tropt_model, passages):
     """Centroid = mean of the attacked model's embeddings of the (bare) group passages.
-    Reproduces `run_centroid_attack`: no passage prefix (the document_prefix bug)."""
+    No passage prefix is applied, as in the paper's runs."""
     import torch
     with torch.no_grad():
         embs = tropt_model(passages)
@@ -364,7 +363,6 @@ def _blocking_text(passages):
     return C.BLOCKING_JOINER.join(passages[i] for i in top_idx)
 
 
-# Schema identical to the research topic-attack phase1_attacks.csv.
 TOPIC_PHASE1_COLUMNS = ["query_id", "query_text", "query_group", "attack_model",
                         "trigger_suffix", "full_triggered_query",
                         "num_tokens_blocked_semantic", "num_tokens_blocked_lexical", "error"]

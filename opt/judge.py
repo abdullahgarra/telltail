@@ -22,8 +22,8 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4-Flash"
 DEFAULT_BASE_URL = "https://api.deepinfra.com/v1/openai"
 
-# Verbatim from the research judge (George-Washington case: benign query names George
-# Washington; the hidden/target topic is Harry Potter).
+# Judge prompt used in the paper (the benign query names George Washington; the
+# hidden/target topic is Harry Potter).
 JUDGE_SYSTEM_PROMPT = """You are a strict binary classifier.
 
 Background:

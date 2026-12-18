@@ -1,16 +1,13 @@
 """On-disk passage store: passage_id -> text, as a single SQLite file.
 
-The research code read passage text from MySQL (`fetch_texts_mysql`). We replace that with
-a local SQLite file — one file on disk, opened with Python's stdlib ``sqlite3`` (no server,
-no credentials, nothing installed), with an index so lookups don't scan the whole corpus.
+A single local SQLite file, opened with Python's stdlib ``sqlite3`` (no server, no
+credentials), keyed by passage id so lookups don't scan the whole corpus.
 
-Nothing here is shipped: the repo ships only the builder (`tools/build_passage_store.py`),
-a few KB. The user runs it once; it downloads MS MARCO and writes the store to their own
-``$TELLTAIL_DATA_DIR/passages.sqlite``, exactly like the FAISS indices. No passage dump is
-ever committed.
+The store itself is not shipped: build it once with `tools/build_passage_store.py`, which
+downloads MS MARCO and writes ``$TELLTAIL_DATA_DIR/passages.sqlite``.
 
-The store is needed ONLY by the topic-level / response-only attack (`opt/retrieve.py`) and
-the demo corpus builder — NOT by TM1/TM2 (those score ranks, not text).
+The store is needed ONLY by the topic-level / response-only attack (`opt/retrieve.py`) —
+NOT by TM1/TM2 (those score ranks, not text) or the demo.
 
     from telltail.passage_store import get_passages
     texts = get_passages(["123", "456"])     # -> {"123": "...", "456": "..."}
@@ -38,7 +35,7 @@ def _require(path: Path) -> Path:
     if not path.exists():
         raise FileNotFoundError(
             f"passage store not found: {path}\n"
-            f"The topic-level / response-only attack and the demo need it (TM1/TM2 do not).\n"
+            f"The topic-level / response-only attack needs it (TM1/TM2 and the demo do not).\n"
             f"Build it once:\n"
             f"    python -m tools.build_passage_store --out {path}")
     return path
@@ -50,7 +47,7 @@ def _require(path: Path) -> Path:
 def get_passages(ids: Iterable[str], db_path: Optional[Path] = None) -> Dict[str, str]:
     """Return ``{passage_id: passage_text}`` for the ids present in the store.
 
-    The single lookup helper used by both ``opt/retrieve.py`` and the demo corpus builder.
+    The lookup helper used by ``opt/retrieve.py``.
     """
     ids = [str(i) for i in ids]
     if not ids:

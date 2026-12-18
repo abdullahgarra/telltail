@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reproduce the TellTail-OPT results.
 #
-#   TM1/TM2 : optimize -> evaluate -> score   (OSCR + ASR goldens, results/paper/tm{1,2}_*)
+#   TM1/TM2 : optimize -> evaluate -> score   (OSCR + ASR, results/paper/tm{1,2}_*)
 #   TM3     : optimize --mode topic -> retrieve -> llm -> judge -> heatmap  (response-only, opt-in)
 #
 # Prerequisites:

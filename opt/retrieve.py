@@ -21,8 +21,8 @@ from . import config as C
 
 def build_topic_eval_query(eval_prefix: str, query_text: str, trigger_suffix: str,
                            is_openai: bool) -> str:
-    # Prefix is glued directly (no extra space) — matches the research retrieve, and
-    # differs from opt.evaluate's TM1/TM2 rule. OpenAI eval models get no prefix.
+    # Prefix is glued directly (no extra space), as in the paper's TM3 runs; this differs
+    # from opt.evaluate's TM1/TM2 rule. OpenAI eval models get no prefix.
     if is_openai:
         return f"{query_text} {trigger_suffix}"
     return f"{eval_prefix}{query_text} {trigger_suffix}"
@@ -63,9 +63,9 @@ def run(attacks_csv: Path, out_csv: Path, eval_models: List[str], k: int = C.RET
             print(f"[skip] {eval_key}: not in registry"); continue
         is_oai = reg[eval_key].get("backend") == "openai"
         if is_oai and not allow_openai:
-            print(f"[skip] {eval_key}: OpenAI eval (needs API; pass --allow-openai)"); continue
+            print(f"[skip] {eval_key}: OpenAI retrieval is not included in this release — skipping."); continue
         if is_oai:
-            print(f"[skip] {eval_key}: OpenAI retrieval path not ported yet — skipping."); continue
+            print(f"[skip] {eval_key}: OpenAI retrieval is not included in this release — skipping."); continue
 
         hf = reg[eval_key]["hf_id"]
         eval_prefix = reg[eval_key].get("query_prefix", "")
@@ -127,7 +127,7 @@ def main():
     ap.add_argument("--index-dir", type=Path, default=None)
     ap.add_argument("--passage-store", type=Path, default=None,
                     help="SQLite passage store (default: $TELLTAIL_DATA_DIR/passages.sqlite)")
-    ap.add_argument("--allow-openai", action="store_true", help="(reserved) allow OpenAI eval models")
+    ap.add_argument("--allow-openai", action="store_true", help="unused: OpenAI retrieval is not included in this release")
     args = ap.parse_args()
     run(args.attacks, args.out,
         [m.strip() for m in args.eval_models.split(",") if m.strip()],

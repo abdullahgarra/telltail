@@ -5,12 +5,9 @@ optimizer used by TellTail-OPT (`opt/`, `demo optimize`). It is included **with 
 authors' permission**.
 
 > ⚠️ Use *this* vendored copy — do **not** `pip install` TROPT from upstream. TellTail-OPT
-> targets this early version's API; the current upstream release differs. It is deliberately
-> **not** in `requirements.txt`; install it explicitly:
->
-> ```bash
-> pip install -e third_party/tropt
-> ```
+> targets this early version's API; the current upstream release differs. It is installed
+> automatically by `pip install -r requirements.txt` (equivalently,
+> `pip install -e third_party/tropt`).
 
 Project: https://github.com/matanbt/TROPT
 

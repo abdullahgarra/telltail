@@ -13,7 +13,7 @@
 # ($TELLTAIL_OUT_DIR/generic/<query_set>/scores); evaluate/sweep then run off it:
 #   SKIP_UPSTREAM=1 bash scripts/reproduce_generic.sh
 #
-# Exact paper configs (these reproduce the 8 goldens):
+# Exact paper configs (these reproduce the 8 published CSVs):
 #   budgets = 1,5,10,12,15,18,20 ; seed 1337 ; corpus same_as_top_k ; enumerate on (default)
 #   TM1: top_ks 1,2,3,5,10,20,50   n_repeats 100
 #   TM2: top_ks 1,2,3,4,5,10,20,50 n_repeats 500

@@ -1,19 +1,16 @@
 """`sweep` — open-set OSCR curves from the SAME score cache as `evaluate`.
 
-Reimplements the logic of setup1_openAUC.py / setup2_openAUC.py, but instead of
-reading the restricted-rankings dirs it ranks the proxy corpus per candidate
-directly from the victim-minicorpus score cache — exactly as `evaluate` does
-(same mergesort, same doc-id order), at full budget (|Q|=20) with
-corpus_policy=same_as_top_k. This makes the OSCR curves consistent with the
-budgeted ASR numbers.
+Ranks the proxy corpus per candidate directly from the victim-minicorpus score
+cache — exactly as `evaluate` does (same mergesort, same doc-id order), at full
+budget (|Q|=20) with corpus_policy=same_as_top_k — so the OSCR curves are
+consistent with the budgeted ASR numbers.
 
 Per candidate c and target t, at top-k:
   TM1 score = mean over queries of ordered exact match of the top-k lists.
   TM2 score = mean over queries of Jaccard of the top-k sets.
-Prediction = argmax over candidates; a tie at the max counts as NOT correct
-(as in the original scripts). Thresholds swept: inf, every distinct score, -inf.
-Output columns match the golden oscr_curve CSVs (TM1 adds score_type +
-known_rejection_rate; TM2 does not).
+Prediction = argmax over candidates; a tie at the max counts as NOT correct.
+Thresholds swept: inf, every distinct score, -inf. Output columns match the
+published oscr_curve CSVs (TM1 adds score_type + known_rejection_rate; TM2 does not).
 """
 from __future__ import annotations
 

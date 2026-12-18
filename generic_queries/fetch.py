@@ -1,4 +1,4 @@
-"""`fetch` — build the global docid->passage-text cache (ports mapDocs.py).
+"""`fetch` — build the global docid->passage-text cache.
 
 Collects the union of doc-ids from the retrieval signatures (`*_top{k}_docids.npy`
 under retrieval/), streams the BeIR/msmarco corpus once, and writes

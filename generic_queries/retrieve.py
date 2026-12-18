@@ -1,11 +1,10 @@
-"""`retrieve` — per-model top-k retrieval signatures over MS MARCO (ports
-generateMatrices.py).
+"""`retrieve` — per-model top-k retrieval signatures over MS MARCO.
 
-For each candidate model, load its FAISS index (from $TELLTAIL_INDEX_DIR),
-embed the queries with that model (via telltail.models), search top-k, and save
+For each model, load its FAISS index (from $TELLTAIL_INDEX_DIR), embed the
+queries with that model (via telltail.models), search top-k, and save
 `<sanitized_model>/<alias>_top{k}_docids.npy` under retrieval/. Query prefixes
-and the OpenAI/ST backend split come from configs/models.yaml — no hardcoded
-model registry, no API-key CLI flag (OPENAI_API_KEY from the environment).
+and the OpenAI/ST backend split come from configs/models.yaml; OPENAI_API_KEY
+is read from the environment.
 """
 from __future__ import annotations
 

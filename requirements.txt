@@ -1,4 +1,4 @@
-# Pinned from the reference environment (conda env `tropt`) that produced the
+# Pinned from the reference environment that produced the paper's
 # results. Python 3.12 (see README). Create a fresh venv and `pip install -r
 # requirements.txt`.
 #

@@ -1,9 +1,8 @@
 # indexing/ — build the FAISS indices
 
 `indexing/` holds the **code that builds** the per-model FAISS indices.
-`$TELLTAIL_INDEX_DIR` (locally, the gitignored `indexes/` symlink dir) holds the
-**built indices themselves** — one multi-GB IVF+SQ8 index per model over all
-~8.8M MS MARCO passages. Builder here; artifacts there.
+`$TELLTAIL_INDEX_DIR` holds the IVF+SQ8 index per model over all
+~8.8M MS MARCO passages.
 
 ## Build
 
@@ -24,14 +23,14 @@ prefixes + OpenAI/ST backend) and L2-normalized so inner product = cosine.
 Indices are **not** committed (multi-GB each).
 
 Each model is embedded at the exact `index_max_seq_length` recorded for it in
-`configs/models.yaml` (the cap its frozen index was built with); `build_faiss.py`
+`configs/models.yaml` (the cap its released index was built with); `build_faiss.py`
 reads that value directly and aborts if it is missing.
 
 ## Reproducibility
 
-Rebuilt indexes match the released ones to within one SQ8 quantization step (a
-consequence of GPU floating-point nondeterminism in the embedding pass).
-<!-- TODO: link to released indexes once hosting is decided -->
+Rebuilt indexes match the [released ones](https://huggingface.co/datasets/AbedGarra/msmarco-indexes)
+to within one SQ8 quantization step (a consequence of GPU floating-point
+nondeterminism in the embedding pass).
 
 ## OpenAI model (`openai-3-small`) — multi-stage Batch-API build
 
@@ -47,10 +46,7 @@ synchronous API calls is infeasible. Its index is built through the OpenAI
 3. **build from shards** — assemble the IVF + 8-bit SQ index (nlist=8192, IP)
    from the downloaded shards — same index type as the ST models.
 
-Requires `OPENAI_API_KEY` in the environment. Reference implementation (not yet
-ported into this repo): `closedSource/cache_faiss/cache_openai/`
-(`make_msmarco_batches.py` → `run_openai_batches.py` → `build_faiss_from_shards.py`,
-with `verifyBatches.py` / `reduceBatches.py` helpers).
+Requires `OPENAI_API_KEY` in the environment.
 
 ## Passage prefixes
 

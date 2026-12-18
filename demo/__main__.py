@@ -1,4 +1,4 @@
-"""TellTail reviewer demo.
+"""TellTail demo.
 
     python -m demo fingerprint              # fingerprint the victim retrievers (CPU)
     python -m demo topic                    # topic-level / response-only attack (CPU)
@@ -8,7 +8,7 @@ import argparse
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="demo", description="TellTail reviewer demo")
+    ap = argparse.ArgumentParser(prog="demo", description="TellTail demo")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     from . import fingerprint

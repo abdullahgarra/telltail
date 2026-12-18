@@ -1,13 +1,10 @@
-"""`score` — build target-minicorpus score caches (ports build_score_cache.py).
+"""`score` — build target-minicorpus score caches.
 
 For each target V, C_V = union of V's top-`corpus_top_k` retrieved docs over all
 queries. For each candidate M, scores[M,V] = M(queries) @ M(C_V passages).T with
 shape [Q, |C_V|]. Written under scores/ as target=<V>/candidate=<M>/scores.npy
-(+ per-target corpus_docids.npy / victim_full_top50_docids.npy / query_ids.npy,
-whose filenames match the frozen caches so `evaluate`/`sweep` read either).
-
-Unlike the original, this imports embedding directly from telltail.models (no
-importlib of generate_rankings_byK.py); the OpenAI key comes only from the env.
+(+ per-target corpus_docids.npy / victim_full_top50_docids.npy / query_ids.npy),
+which `evaluate`/`sweep` read. The OpenAI key comes only from the environment.
 """
 from __future__ import annotations
 
@@ -72,7 +69,7 @@ def add_arguments(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--candidates", default="",
                     help="Optional comma-separated candidate aliases (default: all registry models).")
     ap.add_argument("--max-seq-length", type=int, default=512,
-                    help="Cap encoder max_seq_length (matches the frozen score caches).")
+                    help="Cap encoder max_seq_length (512 in the paper).")
     ap.add_argument("--skip-existing", action="store_true")
 
 
@@ -124,13 +121,9 @@ def main(args) -> None:
         print(f"[score] candidate {m} ({hf_id})")
         encoder = None if is_openai(m) else load_encoder(m, args.device)
         if encoder is not None:
-            # Score stage uses a flat 512 for EVERY model (matches the original
-            # build_score_cache.py, which set model.max_seq_length=512 unconditionally).
-            # This is independent of two other caps: retrieval (retrieve.py) uses each
-            # model's default, and index building (build_faiss.py) uses the per-model
-            # configs/models.yaml index_max_seq_length. Do not "unify" these — the
-            # golden score caches were built at 512, so changing it here breaks the
-            # regression (e.g. minilm-l6/mpnet have topic proxy passages >default).
+            # The score stage uses a flat 512 for every model, as in the paper. This is
+            # independent of retrieval (each model's default) and index building
+            # (per-model index_max_seq_length in configs/models.yaml).
             try:
                 encoder.max_seq_length = args.max_seq_length
             except Exception:

@@ -2,7 +2,7 @@
 
 Same embedding recipe as indexing/build_faiss.py (models.yaml prefix via
 kind='index_passage', encoder.max_seq_length = index_max_seq_length, L2-normalize), but an
-**exhaustive flat SQ8** index (IndexScalarQuantizer, no IVF) over the ~5.2k demo corpus so
+**exhaustive flat SQ8** index (IndexScalarQuantizer, no IVF) over the ~5.6k demo corpus so
 the demo is CPU-runnable and search is exact. Cached under $TELLTAIL_OUT_DIR/demo/.
 """
 from __future__ import annotations

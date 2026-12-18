@@ -1,15 +1,12 @@
 """Shared, numerics-critical helpers for the generic-queries pipeline.
 
-These are ported VERBATIM (algorithmically) from the original
-``eval_asr_budgeted_minicorpus_from_scores_fast.py`` so that ``evaluate`` and
-``sweep`` reproduce the paper CSVs bit-for-bit: same doc-id normalization, same
-mergesort tie-breaking, same subset RNG call order, same alias remap.
+``evaluate`` and ``sweep`` rely on these to reproduce the paper CSVs exactly:
+doc-id normalization, mergesort tie-breaking, subset RNG call order, alias remap.
 
 Terminology: the paper's *victim* is the deployed **target**; each candidate
 retriever is a **candidate**. On disk the score cache uses ``target=<alias>/``
-+ ``candidate=<alias>/`` for caches this package writes, and we also read the
-legacy ``victim=<alias>/`` + ``retriever=<alias>/`` layout produced by the
-original scripts (needed for regression against the frozen caches).
++ ``candidate=<alias>/``; the older ``victim=<alias>/`` + ``retriever=<alias>/``
+layout is also accepted.
 """
 from __future__ import annotations
 
